@@ -3,47 +3,47 @@
   "steps": [
     {
       "step": "form",
-      "ms": 0.203,
+      "ms": 0.178,
       "ok": true,
       "issues": []
     },
     {
       "step": "policy",
-      "ms": 0.061,
+      "ms": 0.06,
       "ok": true,
       "issues": []
     },
     {
       "step": "document",
-      "ms": 0.707,
+      "ms": 0.511,
       "ok": true,
       "issues": []
     },
     {
       "step": "image",
-      "ms": 1.187,
+      "ms": 0.867,
       "ok": true,
       "issues": []
     },
     {
       "step": "store",
-      "ms": 8.125,
+      "ms": 7.636,
       "ok": true
     },
     {
       "step": "arbiter",
-      "ms": 0.079,
+      "ms": 0.08,
       "ok": true
     },
     {
       "step": "validator",
-      "ms": 0.375,
+      "ms": 0.353,
       "ok": true
     }
   ],
   "validation_errors": [],
-  "total_ms": 10.951,
+  "total_ms": 9.968,
   "cost_eur": 0.0,
   "backend": "offline",
-  "intake_ms_dataset": 4.348
+  "intake_ms_dataset": 4.511
 }

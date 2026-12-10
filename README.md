@@ -12,7 +12,7 @@ revue humaine sans rien publier.
 - **Déterministe** : mêmes pièces, même décision.
 - **Pas de verdict de fraude** : un signal n'est pas une preuve ; le cas est envoyé en `fraud_review`.
 
-Les énoncés et données d'origine du kit (BRIEF.md, ARCHITECTURE.md, data/...) sont conservés tels quels.
+Les énoncés et données du kit (BRIEF.md, ARCHITECTURE.md, data/...) sont conservés tels quels ; le README d'origine du kit est dans `KIT_README.md`.
 
 ## Installation
 

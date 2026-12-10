@@ -9,8 +9,8 @@
     "citation_validity": 1.0,
     "expected_error_state_hit": "0/0",
     "failures_per_step": {},
-    "latency_ms_mean": 10.637,
-    "latency_ms_p95": 13.144,
+    "latency_ms_mean": 9.836,
+    "latency_ms_p95": 12.29,
     "cost_eur_total": 0.0,
     "required_citations_hit": "4/4"
   },
@@ -28,8 +28,8 @@
       "intake": 1,
       "validator (rejet -> ligne V)": 2
     },
-    "latency_ms_mean": 12.467,
-    "latency_ms_p95": 24.587,
+    "latency_ms_mean": 9.303,
+    "latency_ms_p95": 10.156,
     "cost_eur_total": 0.0,
     "pass": "13/13"
   },
