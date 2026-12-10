@@ -1,0 +1,4 @@
+# Core (offline default path): no API key, no network needed at runtime.
+pydantic>=2.6,<3
+jsonschema>=4.21
+pytest>=8.0
