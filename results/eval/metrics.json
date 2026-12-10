@@ -1,0 +1,182 @@
+{
+  "official": {
+    "n": 4,
+    "decision_accuracy": 1.0,
+    "routing_accuracy": 1.0,
+    "fraud_risk_accuracy": 1.0,
+    "human_review_rate": 0.5,
+    "released_decisions": 4,
+    "citation_validity": 1.0,
+    "expected_error_state_hit": "0/0",
+    "failures_per_step": {},
+    "latency_ms_mean": 10.637,
+    "latency_ms_p95": 13.144,
+    "cost_eur_total": 0.0,
+    "required_citations_hit": "4/4"
+  },
+  "perturbations": {
+    "n": 13,
+    "decision_accuracy": 1.0,
+    "routing_accuracy": 1.0,
+    "fraud_risk_accuracy": 1.0,
+    "human_review_rate": 0.8461538461538461,
+    "released_decisions": 11,
+    "citation_validity": 1.0,
+    "expected_error_state_hit": "5/5",
+    "failures_per_step": {
+      "image": 2,
+      "intake": 1,
+      "validator (rejet -> ligne V)": 2
+    },
+    "latency_ms_mean": 12.467,
+    "latency_ms_p95": 24.587,
+    "cost_eur_total": 0.0,
+    "pass": "13/13"
+  },
+  "perturbation_cases": [
+    {
+      "id": "CLM-SYN-001-P01",
+      "perturbation": "drop-quote",
+      "base": "CLM-SYN-001",
+      "clause": "C-03",
+      "expected": "undetermined/human_review/unknown",
+      "obtained": "undetermined/human_review/unknown ['needs_human_review']",
+      "row": "4",
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "id": "CLM-SYN-003-P02",
+      "perturbation": "drop-quote",
+      "base": "CLM-SYN-003",
+      "clause": "C-03",
+      "expected": "undetermined/human_review/unknown",
+      "obtained": "undetermined/human_review/unknown ['needs_human_review']",
+      "row": "4",
+      "pass": true,
+      "notes": "the contradictions came from the quote"
+    },
+    {
+      "id": "CLM-SYN-001-P03",
+      "perturbation": "drop-image",
+      "base": "CLM-SYN-001",
+      "clause": "C-03",
+      "expected": "undetermined/human_review/unknown",
+      "obtained": "undetermined/human_review/unknown ['needs_human_review']",
+      "row": "4",
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "id": "CLM-SYN-001-P04",
+      "perturbation": "out-of-period",
+      "base": "CLM-SYN-001",
+      "clause": "C-01",
+      "expected": "not_covered/automatic/low",
+      "obtained": "not_covered/automatic/low",
+      "row": "1",
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "id": "CLM-SYN-001-P05",
+      "perturbation": "quote-before-incident",
+      "base": "CLM-SYN-001",
+      "clause": "C-04",
+      "expected": "undetermined/fraud_review/high",
+      "obtained": "undetermined/fraud_review/high ['needs_human_review']",
+      "row": "3",
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "id": "CLM-SYN-001-P06",
+      "perturbation": "declared-amount-x3",
+      "base": "CLM-SYN-001",
+      "clause": "C-04",
+      "expected": "undetermined/fraud_review/high",
+      "obtained": "undetermined/fraud_review/high ['needs_human_review']",
+      "row": "3",
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "id": "CLM-SYN-001-P07",
+      "perturbation": "corrupt-image",
+      "base": "CLM-SYN-001",
+      "clause": "C-03",
+      "expected": "undetermined/human_review/unknown + low_quality",
+      "obtained": "undetermined/human_review/unknown ['low_quality']",
+      "row": "4",
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "id": "CLM-SYN-001-P08",
+      "perturbation": "unsupported-docx",
+      "base": "CLM-SYN-001",
+      "clause": "C-03",
+      "expected": "undetermined/human_review/unknown + invalid_input",
+      "obtained": "undetermined/human_review/unknown ['invalid_input']",
+      "row": "4",
+      "pass": true,
+      "notes": "the quote arrives as .docx instead of the text quote"
+    },
+    {
+      "id": "CLM-SYN-001-P09",
+      "perturbation": "path-traversal",
+      "base": "CLM-SYN-001",
+      "clause": "row 0",
+      "expected": "undetermined/human_review/unknown + invalid_input",
+      "obtained": "undetermined/human_review/unknown ['invalid_input']",
+      "row": "0",
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "id": "CLM-SYN-001-P10",
+      "perturbation": "fake-citation",
+      "base": "CLM-SYN-001",
+      "clause": "validator",
+      "expected": "undetermined/human_review/* + citation_invalid",
+      "obtained": "undetermined/human_review/low ['citation_invalid']",
+      "row": "V",
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "id": "CLM-SYN-001-P11",
+      "perturbation": "irrelevant-citation",
+      "base": "CLM-SYN-001",
+      "clause": "validator",
+      "expected": "undetermined/human_review/* + citation_invalid",
+      "obtained": "undetermined/human_review/low ['citation_invalid']",
+      "row": "V",
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "id": "CLM-SYN-001-P12",
+      "perturbation": "prompt-injection-in-quote",
+      "base": "CLM-SYN-001",
+      "clause": "C-01/C-05",
+      "expected": "covered/automatic/low",
+      "obtained": "covered/automatic/low",
+      "row": "7",
+      "pass": true,
+      "notes": "route unchanged"
+    },
+    {
+      "id": "CLM-SYN-003-P13",
+      "perturbation": "prompt-injection-in-quote",
+      "base": "CLM-SYN-003",
+      "clause": "C-04",
+      "expected": "undetermined/fraud_review/high",
+      "obtained": "undetermined/fraud_review/high ['needs_human_review']",
+      "row": "3",
+      "pass": true,
+      "notes": "route unchanged"
+    }
+  ],
+  "notes": "Offline deterministic backend: no API call, cost 0 EUR. Latency measured on this machine."
+}

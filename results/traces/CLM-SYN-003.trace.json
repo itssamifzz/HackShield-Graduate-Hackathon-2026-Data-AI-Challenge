@@ -1,0 +1,49 @@
+{
+  "claim_id": "CLM-SYN-003",
+  "steps": [
+    {
+      "step": "form",
+      "ms": 0.203,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "step": "policy",
+      "ms": 0.061,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "step": "document",
+      "ms": 0.707,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "step": "image",
+      "ms": 1.187,
+      "ok": true,
+      "issues": []
+    },
+    {
+      "step": "store",
+      "ms": 8.125,
+      "ok": true
+    },
+    {
+      "step": "arbiter",
+      "ms": 0.079,
+      "ok": true
+    },
+    {
+      "step": "validator",
+      "ms": 0.375,
+      "ok": true
+    }
+  ],
+  "validation_errors": [],
+  "total_ms": 10.951,
+  "cost_eur": 0.0,
+  "backend": "offline",
+  "intake_ms_dataset": 4.348
+}

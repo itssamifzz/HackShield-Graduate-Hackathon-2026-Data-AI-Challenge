@@ -1,0 +1,34 @@
+{
+  "claim_id": "CLM-SYN-004",
+  "decision": "not_covered",
+  "route": "automatic",
+  "precedence_row": "2a",
+  "fraud_score": 0.936,
+  "fraud_risk": "low",
+  "fraud_signals": [
+    "S-QUOTE-BEFORE-INCIDENT: Devis daté du 2026-11-18, antérieur au sinistre déclaré le 2026-11-28.",
+    "S-AMOUNT-MISMATCH: Montant déclaré 3100 EUR contre 1850 EUR au devis (écart hors [0.67, 1.5]).",
+    "S-ZONE-CONFLICT: Zones incompatibles : left-front (ev-pdf-repair-estimate-zone) contre engine (ev-form-description)."
+  ],
+  "eligible_amount_cents": null,
+  "citations": [
+    "C-02",
+    "ev-form-incident-type"
+  ],
+  "assertions": [
+    {
+      "kind": "excluded",
+      "statement": "La panne mécanique sans collision assurée est exclue de la garantie collision.",
+      "value": true,
+      "cites": [
+        "C-02",
+        "ev-form-incident-type"
+      ]
+    }
+  ],
+  "confidence": 1.0,
+  "needs_human_review": false,
+  "error_states": [],
+  "explanation": "Non couvert (C-02) : La panne mécanique sans collision assurée est exclue de la garantie collision.",
+  "eligible_amount_eur": null
+}

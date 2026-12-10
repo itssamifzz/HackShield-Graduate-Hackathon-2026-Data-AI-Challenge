@@ -1,0 +1,46 @@
+{
+  "claim_id": "CLM-SYN-002",
+  "decision": "undetermined",
+  "route": "human_review",
+  "precedence_row": "4",
+  "fraud_score": 0.0,
+  "fraud_risk": "unknown",
+  "fraud_signals": [
+    "insufficient_evidence"
+  ],
+  "eligible_amount_cents": null,
+  "citations": [
+    "C-03",
+    "ev-dossier-missing-damage-image",
+    "ev-dossier-missing-repair-estimate",
+    "ev-image-damage-front-bumper"
+  ],
+  "assertions": [
+    {
+      "kind": "evidence_insufficient",
+      "statement": "Aucun montant de devis de réparation exploitable.",
+      "value": "repair-estimate",
+      "cites": [
+        "C-03",
+        "ev-dossier-missing-repair-estimate"
+      ]
+    },
+    {
+      "kind": "evidence_insufficient",
+      "statement": "Aucune image exploitable ne montre le dommage déclaré (les vues fournies ne montrent pas de dommage).",
+      "value": "damage-image",
+      "cites": [
+        "C-03",
+        "ev-dossier-missing-damage-image",
+        "ev-image-damage-front-bumper"
+      ]
+    }
+  ],
+  "confidence": 0.86,
+  "needs_human_review": true,
+  "error_states": [
+    "needs_human_review"
+  ],
+  "explanation": "Preuves insuffisantes (C-03) : Aucun montant de devis de réparation exploitable. Aucune image exploitable ne montre le dommage déclaré (les vues fournies ne montrent pas de dommage). Une pièce manquante n'est pas un indice de fraude : revue humaine.",
+  "eligible_amount_eur": null
+}

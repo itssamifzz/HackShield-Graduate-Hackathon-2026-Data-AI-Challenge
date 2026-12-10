@@ -1,0 +1,47 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "route": "automatic",
+  "precedence_row": "7",
+  "fraud_score": 0.0,
+  "fraud_risk": "low",
+  "fraud_signals": [],
+  "eligible_amount_cents": 155000,
+  "citations": [
+    "C-01",
+    "C-05",
+    "ev-form-incident-date",
+    "ev-image-damage-left-side",
+    "ev-pdf-repair-estimate-amount",
+    "ev-policy-deductible",
+    "ev-policy-period"
+  ],
+  "assertions": [
+    {
+      "kind": "policy_active",
+      "statement": "Sinistre du 2026-11-17 survenu pendant la période du contrat ; dommage visible et cohérent avec la déclaration.",
+      "value": true,
+      "cites": [
+        "C-01",
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "ev-image-damage-left-side"
+      ]
+    },
+    {
+      "kind": "eligible_amount",
+      "statement": "Montant éligible = devis 1850 EUR - franchise 300 EUR = 1550 EUR.",
+      "value": 155000,
+      "cites": [
+        "C-05",
+        "ev-pdf-repair-estimate-amount",
+        "ev-policy-deductible"
+      ]
+    }
+  ],
+  "confidence": 0.9,
+  "needs_human_review": false,
+  "error_states": [],
+  "explanation": "Collision couverte (C-01) : Sinistre du 2026-11-17 survenu pendant la période du contrat ; dommage visible et cohérent avec la déclaration. Franchise appliquée (C-05) : le montant éligible est le devis de 1850 EUR moins la franchise de 300 EUR, soit 1550 EUR.",
+  "eligible_amount_eur": 1550.0
+}

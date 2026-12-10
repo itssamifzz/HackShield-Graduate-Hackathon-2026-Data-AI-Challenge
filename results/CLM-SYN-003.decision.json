@@ -1,0 +1,52 @@
+{
+  "claim_id": "CLM-SYN-003",
+  "decision": "undetermined",
+  "route": "fraud_review",
+  "precedence_row": "3",
+  "fraud_score": 0.84,
+  "fraud_risk": "high",
+  "fraud_signals": [
+    "S-QUOTE-BEFORE-INCIDENT: Devis daté du 2026-11-18, antérieur au sinistre déclaré le 2026-11-25.",
+    "S-AMOUNT-MISMATCH: Montant déclaré 9800 EUR contre 1850 EUR au devis (écart hors [0.67, 1.5])."
+  ],
+  "eligible_amount_cents": null,
+  "citations": [
+    "C-01",
+    "C-04",
+    "ev-form-declared-amount",
+    "ev-form-incident-date",
+    "ev-pdf-repair-estimate-amount",
+    "ev-pdf-repair-estimate-date"
+  ],
+  "assertions": [
+    {
+      "kind": "contradiction",
+      "statement": "Devis daté du 2026-11-18, antérieur au sinistre déclaré le 2026-11-25.",
+      "value": "quote_before_incident",
+      "cites": [
+        "C-01",
+        "C-04",
+        "ev-pdf-repair-estimate-date",
+        "ev-form-incident-date"
+      ]
+    },
+    {
+      "kind": "contradiction",
+      "statement": "Montant déclaré 9800 EUR contre 1850 EUR au devis (écart hors [0.67, 1.5]).",
+      "value": "amount_mismatch",
+      "cites": [
+        "C-01",
+        "C-04",
+        "ev-form-declared-amount",
+        "ev-pdf-repair-estimate-amount"
+      ]
+    }
+  ],
+  "confidence": 0.99,
+  "needs_human_review": true,
+  "error_states": [
+    "needs_human_review"
+  ],
+  "explanation": "Incohérences à examiner (C-04) : Devis daté du 2026-11-18, antérieur au sinistre déclaré le 2026-11-25. Montant déclaré 9800 EUR contre 1850 EUR au devis (écart hors [0.67, 1.5]). La couverture (C-01) ne peut pas être confirmée en l'état. Un signal n'est pas une preuve de fraude.",
+  "eligible_amount_eur": null
+}
