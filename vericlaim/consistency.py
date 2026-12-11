@@ -11,7 +11,8 @@ from itertools import combinations
 
 from . import config
 from .schemas import SEVERITY_ORDER, Evidence, FraudDetail
-from .text import eur, zones_conflict
+from .text import zones_conflict
+from .wording import signal_text
 
 
 def _by_prefix(evs: list[Evidence], prefix: str, suffix: str = "") -> list[Evidence]:
@@ -51,8 +52,7 @@ def run_checks(evs: list[Evidence]) -> tuple[list[FraudDetail], list[str], int, 
             run += 1
             if date.fromisoformat(q.attributes["date"]) < date.fromisoformat(inc.attributes["date"]):
                 sig.append(FraudDetail(signal_id="S-QUOTE-BEFORE-INCIDENT", kind="material", weight=config.WEIGHT_MATERIAL,
-                                       description=f"Devis daté du {q.attributes['date']}, antérieur au sinistre déclaré le {inc.attributes['date']}.",
-                                       cites=[q.evidence_id, inc.evidence_id]))
+                                       description=signal_text("S-QUOTE-BEFORE-INCIDENT", q, inc), cites=[q.evidence_id, inc.evidence_id]))
     # 2. declared vs quote amount (material)
     for q in _by_prefix(evs, "ev-pdf-", "-amount"):
         possible += 1
@@ -61,8 +61,7 @@ def run_checks(evs: list[Evidence]) -> tuple[list[FraudDetail], list[str], int, 
             d, a = declared.attributes["amount_cents"], q.attributes["amount_cents"]
             if amount_ratio_out(d, a):
                 sig.append(FraudDetail(signal_id="S-AMOUNT-MISMATCH", kind="material", weight=config.WEIGHT_MATERIAL,
-                                       description=f"Montant déclaré {eur(d)} EUR contre {eur(a)} EUR au devis (écart hors [{config.AMOUNT_RATIO_MIN}, {config.AMOUNT_RATIO_MAX}]).",
-                                       cites=[declared.evidence_id, q.evidence_id]))
+                                       description=signal_text("S-AMOUNT-MISMATCH", declared, q), cites=[declared.evidence_id, q.evidence_id]))
     # 3. zones: every pair among positive damage-zone sources (material)
     zone_sources = [e for e in damage_images(evs)] + _by_prefix(evs, "ev-pdf-", "-zone") + ([desc] if desc else [])
     possible += 3
@@ -72,8 +71,7 @@ def run_checks(evs: list[Evidence]) -> tuple[list[FraudDetail], list[str], int, 
             run += 1
             if zones_conflict(za, zb):
                 sig.append(FraudDetail(signal_id="S-ZONE-CONFLICT", kind="material", weight=config.WEIGHT_MATERIAL,
-                                       description=f"Zones incompatibles : {', '.join(za)} ({a.evidence_id}) contre {', '.join(zb)} ({b.evidence_id}).",
-                                       cites=[a.evidence_id, b.evidence_id]))
+                                       description=signal_text("S-ZONE-CONFLICT", a, b), cites=[a.evidence_id, b.evidence_id]))
     # 4. severity gap description vs damage image (supporting)
     possible += 1
     if desc and desc.attributes.get("severity") in SEVERITY_ORDER:
@@ -83,8 +81,7 @@ def run_checks(evs: list[Evidence]) -> tuple[list[FraudDetail], list[str], int, 
                 gap = abs(SEVERITY_ORDER[desc.attributes["severity"]] - SEVERITY_ORDER[img.attributes["severity"]])
                 if gap >= config.SEVERITY_GAP:
                     sig.append(FraudDetail(signal_id="S-SEVERITY-GAP", kind="supporting", weight=config.WEIGHT_SUPPORTING,
-                                           description=f"Gravité décrite « {desc.attributes['severity']} » contre « {img.attributes['severity']} » sur l'image.",
-                                           cites=[desc.evidence_id, img.evidence_id]))
+                                           description=signal_text("S-SEVERITY-GAP", desc, img), cites=[desc.evidence_id, img.evidence_id]))
     # 5. incident shortly after policy start (supporting)
     possible += 1
     if inc and period and period.attributes.get("effective_from"):
@@ -92,7 +89,7 @@ def run_checks(evs: list[Evidence]) -> tuple[list[FraudDetail], list[str], int, 
         days = (date.fromisoformat(inc.attributes["date"]) - date.fromisoformat(period.attributes["effective_from"])).days
         if 0 <= days < config.EARLY_INCIDENT_DAYS:
             sig.append(FraudDetail(signal_id="S-EARLY-INCIDENT", kind="supporting", weight=config.WEIGHT_SUPPORTING,
-                                   description=f"Sinistre {days} jours après le début du contrat.", cites=[inc.evidence_id, period.evidence_id]))
+                                   description=signal_text("S-EARLY-INCIDENT", inc, period), cites=[inc.evidence_id, period.evidence_id]))
     # 6. late declaration (supporting)
     possible += 1
     if inc and declared_at:
@@ -100,7 +97,7 @@ def run_checks(evs: list[Evidence]) -> tuple[list[FraudDetail], list[str], int, 
         days = (datetime.fromisoformat(declared_at.attributes["datetime"]).date() - date.fromisoformat(inc.attributes["date"])).days
         if days > config.LATE_DECLARATION_DAYS:
             sig.append(FraudDetail(signal_id="S-LATE-DECLARATION", kind="supporting", weight=config.WEIGHT_SUPPORTING,
-                                   description=f"Déclaration {days} jours après le sinistre.", cites=[inc.evidence_id, declared_at.evidence_id]))
+                                   description=signal_text("S-LATE-DECLARATION", inc, declared_at), cites=[inc.evidence_id, declared_at.evidence_id]))
 
     for s in sig:
         issues.append(f"{s.signal_id} ({s.kind}) : {s.description}")

@@ -8,6 +8,11 @@ Tous les seuils sont dans `vericlaim/config.py`. Chaque hypothèse ci-dessous pe
 il est lu par expressions régulières sur ses lignes étiquetées (`Montant total TTC`, `Date du devis`, `Zone`,
 `Reference`) et ses preuves ont `source_type="pdf"`. Un vrai `.pdf` n'est pas lu hors ligne
 (`extraction_failed`). Le texte intégral de la pièce est conservé dans `ev-pdf-<pièce>-text` comme donnée.
+Seul un total explicitement étiqueté TTC (« TTC », « toutes taxes comprises », « incl. VAT ») devient le
+montant du devis ; une ligne HT, un sous-total, une TVA ou un total non qualifié n'est jamais payé. Les
+montants sont lus exactement en centimes (« 1850 EUR », « 1 850,55 € », « EUR 1,850.55 ») ; un format
+ambigu, un total négatif ou plusieurs totaux TTC différents dans la pièce donnent `extraction_failed` et
+aucun montant. Une date de devis présente mais illisible ou contradictoire est aussi `extraction_failed`.
 
 **A2 - Les images synthétiques sont lues par un adaptateur SVG, pas par un modèle.** L'adaptateur lit
 les formes rouges de surimpression, les légendes visibles et `<title>/<desc>`. Une surimpression rouge
@@ -27,7 +32,26 @@ de sinistre qu'aucune clause ne couvre (vol, bris de glace…) part en revue hum
 
 **A5 - Police intégrée sans dates.** Une police intégrée au dossier sans `effective_from/effective_to`
 (format `sample-claim`) est considérée active pour le dossier, avec une confiance de 0,95, comme dans
-`expected-evidence-store.json`.
+`expected-evidence-store.json`. Cette hypothèse ne vaut **que** pour la police intégrée : une police de
+`policies.json` à laquelle il manque une borne n'est pas supposée active (période inconnue : ligne 4, C-01,
+revue humaine). Le refus pour sinistre hors période (ligne 1) n'est prononcé que sur une borne connue et
+dépassée.
+
+**A6 - Franchise non indiquée.** Une franchise absente du contrat ou à `null` n'est jamais lue
+comme 0 : C-05 exige la franchise indiquée, le dossier part en revue humaine (ligne 4, C-05). Une franchise
+explicitement égale à 0 est appliquée. Pour garder cette absence, `PolicyRecord.deductible_cents` est
+passé de `int` (obligatoire) à `int | None` (défaut `None`) dans `vericlaim/schemas.py` (seule
+modification du contrat figé ; avant, l'intake remplaçait une franchise absente par 0).
+
+**A7 - Dates.** Les dates de devis sont lues au format ISO, jour/mois/année (`18/11/2026`, `18.11.2026`)
+ou avec le mois en lettres (« 18 novembre 2026 », « 18 nov. 2026 », « November 18, 2026 »). Une date
+impossible en jour/mois (`11/25/2026`) est refusée, jamais inversée.
+
+**A8 - Type déclaré et récit.** Une description qui affirme une collision alors que le type est
+`mechanical_failure`, ou qui la nie alors que le type est `collision`, part en revue humaine (ligne 2c),
+avant l'exclusion 2a : une panne déclarée ne suffit pas à prouver l'absence de collision. La lecture se fait
+par mots-clés (collision, choc, accident, heurt…) avec une négation dans les 3 mots qui précèdent ; une
+mention niée ou ambiguë n'est jamais convertie en collision. Un type absent n'est pas deviné (ligne 0).
 
 ## Autres choix
 
@@ -41,9 +65,23 @@ de sinistre qu'aucune clause ne couvre (vol, bris de glace…) part en revue hum
   aussi `front ⊇ left-front, right-front`, `rear ⊇ left-rear, right-rear`. Ces deux dernières inclusions
   sont un ajout au cahier des charges (un dommage d'aile avant gauche est aussi « à l'avant »).
 - **Montant déclaré négatif** = dossier invalide (ligne 0, `invalid_input`).
-- **Le validateur** vérifie l'explication sur les montants (`<n> EUR`) : chacun doit être une valeur
-  d'assertion validée ou un montant des preuves citées par une assertion validée. Les dates et numéros
-  de clause ne sont pas contrôlés par cette règle.
+- **Description vide ou absente** : preuve d'absence `ev-dossier-missing-description`, ligne 4 (C-03).
+- **Devis concurrents** : si les devis du dossier donnent des totaux différents, aucun n'est choisi (l'ordre
+  des pièces ne décide jamais du paiement) : ligne 4 (C-03, C-05), tous les montants cités.
+- **Le validateur** recalcule chaque assertion depuis l'EvidenceStore (période connue et couvrante, type
+  couvert, description non vide, au moins une image positive et toutes les images citées positives,
+  franchise indiquée, montant = total TTC - franchise), contrôle les clauses permises pour chaque type
+  d'assertion, puis régénère l'énoncé et l'explication (`vericlaim/wording.py`) et exige l'égalité exacte.
+  Une explication qui présente la franchise comme montant payé, ou une image positive retirée des
+  citations, renvoie la décision en ligne V. Il refuse aussi un `covered` si l'EvidenceStore contient une
+  preuve `ev-dossier-*` (pièce absente ou inexploitable, erreur d'intake).
+- **Identifiants et sorties** : `claim_id` obligatoire, conforme à `SAFE_CLAIM_ID` (`vericlaim/config.py`)
+  et non réservé sous Windows (CON, NUL, COM1…), sinon ligne 0. Deux dossiers de même identifiant partent
+  tous deux en ligne 0 (le second est renommé `-DUP2`) ; deux polices de même identifiant rendent la police
+  ambiguë (ligne 0). L'écriture des résultats vérifie, avant le premier fichier, que chaque sortie reste
+  dans `--out`.
+- **Isolation par dossier** : un enregistrement malformé (pas un objet, champ du mauvais type) ou une erreur
+  inattendue dans un dossier donne une ligne 0 pour ce seul dossier ; les autres sont traités.
 - **Format `sample-claim`** : le dossier de démonstration n'a pas de `incident.type`. Nous ne le devinons
   pas à partir de la description : il part en ligne 0 (revue humaine). C'est voulu, mais visible.
 
@@ -61,17 +99,26 @@ contrôle a posteriori), car une pièce sans rapport jointe à une déclaration 
 de fraude même quand la garantie ne s'applique pas. Le jeu officiel attend `automatic/low` : nous le
 respectons et documentons la réserve.
 
-## Limite connue : pièce illisible en plus d'un dossier complet
+## Pièce illisible en plus d'un dossier complet (corrigé après l'audit)
 
-Une pièce non exploitable (image corrompue, `.docx`) **qui remplace** le devis ou l'image mène en revue
-humaine (ligne 4). En revanche, une pièce illisible **ajoutée** à un dossier par ailleurs complet ne
-bloque pas la ligne 7 : la décision reste `covered/automatic` et l'état d'erreur (`low_quality`,
-`invalid_input`) est publié dans `error_states`. La table de précédence ne prévoit pas ce cas ; une
-version prudente enverrait ce dossier en revue humaine.
+Jusqu'au commit 2015bf4, une pièce illisible **ajoutée** à un dossier par ailleurs complet ne bloquait pas
+la ligne 7. Désormais toute pièce jointe inexploitable (image manquante ou corrompue, format non pris en
+charge, devis illisible) empêche le paiement automatique : ligne 4 (C-03), la preuve
+`ev-dossier-attachment-issues` est citée et l'état d'erreur reste publié dans `error_states`. Une pièce
+manquante n'est jamais une contradiction : elle ne mène pas en `fraud_review`.
 
-## Évaluation sans jeu aveugle
+## Évaluation
 
-Le jeu aveugle prévu (`eval/blind/`) n'existe pas (mode solo). Le split non vu est constitué de 13
-perturbations des 4 cas officiels, définies **après** le gel des règles, chacune avec un attendu tiré
-de la clause qu'elle exerce (`vericlaim/perturb.py`). Elles ont été écrites par la même équipe que le
-code : ce n'est pas une évaluation indépendante. Les métriques portent sur des labels synthétiques.
+- **B, perturbations développeur** : 13 variantes des 4 cas officiels, définies **après** le gel des
+  règles, chacune avec un attendu tiré de la clause qu'elle exerce (`vericlaim/perturb.py`). Écrites par
+  l'équipe du code : ce n'est pas une évaluation indépendante.
+- **Sondes de l'audit** : les 18 entrées et attendus de l'audit indépendant (ChatGPT Work, commit 2015bf4)
+  sont rejoués par `eval` (`AUDIT_PROBES`). Ce sont des tests de régression des défauts corrigés.
+- **Jeu C** (`eval/blind/`) : écrit par Claude dans une conversation séparée (Youssef étant indisponible),
+  copié octet pour octet depuis l'archive fournie (empreintes : `eval/blind-manifest.tsv`). Son premier
+  passage, au commit 2015bf4, est le seul résultat aveugle : **10/11**, figé dans `eval/baseline/`. Les
+  corrections ont suivi la divulgation de ce résultat : le repassage (11/11) est une régression
+  post-divulgation, pas une mesure aveugle.
+- `validator_acceptance_rate` remplace `citation_validity` (gardé comme alias dans `metrics.json`) : c'est
+  un second passage du même validateur sur les décisions publiées, pas une vérification sémantique
+  indépendante. Les métriques portent sur des labels synthétiques.

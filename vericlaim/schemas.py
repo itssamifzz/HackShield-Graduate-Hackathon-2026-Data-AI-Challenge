@@ -91,7 +91,8 @@ class PolicyRecord(BaseModel):
     effective_from: date | None = None
     effective_to: date | None = None
     coverage: list[str]  # normalised: "collision_damage", "theft", "glass", "third_party_liability", ...
-    deductible_cents: int = Field(ge=0)
+    # None = not stated in the policy (never an implicit 0: C-05 needs the stated deductible). 0 = explicit zero.
+    deductible_cents: int | None = Field(default=None, ge=0)
     origin: Literal["policies_file", "embedded"]
 
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from .. import config
 from ..schemas import ClaimDossier, Evidence
-from ..text import eur, severity_from_text, zones_from_text
+from ..text import collision_mention, eur, severity_from_text, zones_from_text
 
 
 def _ev(d: ClaimDossier, eid: str, ptr: str, claim: str, **attrs) -> Evidence:
@@ -21,10 +21,12 @@ def run(d: ClaimDossier) -> tuple[list[Evidence], list[dict]]:
     if d.incident_type:
         out.append(_ev(d, "ev-form-incident-type", "incident/type",
                        f"Le type de sinistre déclaré est « {d.incident_type} ».", incident_type=d.incident_type))
-    if d.description:
+    if d.description and d.description.strip():
+        mention, phrases = collision_mention(d.description)  # wording rule: affirmed / negated / none, matched text kept
         out.append(_ev(d, "ev-form-description", "incident/description",
                        f"Description déclarée : « {d.description} ».", text=d.description,
-                       zones=zones_from_text(d.description), severity=severity_from_text(d.description)))
+                       zones=zones_from_text(d.description), severity=severity_from_text(d.description),
+                       collision_mention=mention, collision_phrases=phrases))
     if d.declared_amount_cents is not None:
         out.append(_ev(d, "ev-form-declared-amount", "estimated_amount_eur",
                        f"Le montant déclaré est de {eur(d.declared_amount_cents)} EUR.", amount_cents=d.declared_amount_cents))

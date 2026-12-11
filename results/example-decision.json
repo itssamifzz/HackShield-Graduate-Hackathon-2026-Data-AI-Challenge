@@ -10,21 +10,27 @@
   "citations": [
     "C-01",
     "C-05",
+    "ev-form-description",
     "ev-form-incident-date",
+    "ev-form-incident-type",
     "ev-image-damage-left-side",
     "ev-pdf-repair-estimate-amount",
+    "ev-policy-coverage",
     "ev-policy-deductible",
     "ev-policy-period"
   ],
   "assertions": [
     {
       "kind": "policy_active",
-      "statement": "Sinistre du 2026-11-17 survenu pendant la période du contrat ; dommage visible et cohérent avec la déclaration.",
+      "statement": "Sinistre du 2026-11-17 survenu pendant la période du contrat (du 2026-01-01 au 2026-12-31) ; type « collision » couvert par la garantie « collision_damage » ; dommage visible (ev-image-damage-left-side) et cohérent avec la description déclarée.",
       "value": true,
       "cites": [
         "C-01",
         "ev-form-incident-date",
         "ev-policy-period",
+        "ev-form-incident-type",
+        "ev-policy-coverage",
+        "ev-form-description",
         "ev-image-damage-left-side"
       ]
     },
@@ -42,6 +48,6 @@
   "confidence": 0.9,
   "needs_human_review": false,
   "error_states": [],
-  "explanation": "Collision couverte (C-01) : Sinistre du 2026-11-17 survenu pendant la période du contrat ; dommage visible et cohérent avec la déclaration. Franchise appliquée (C-05) : le montant éligible est le devis de 1850 EUR moins la franchise de 300 EUR, soit 1550 EUR.",
+  "explanation": "Collision couverte (C-01) : Sinistre du 2026-11-17 survenu pendant la période du contrat (du 2026-01-01 au 2026-12-31) ; type « collision » couvert par la garantie « collision_damage » ; dommage visible (ev-image-damage-left-side) et cohérent avec la description déclarée. Franchise appliquée (C-05) : le montant éligible est le devis de 1850 EUR moins la franchise de 300 EUR, soit 1550 EUR.",
   "eligible_amount_eur": 1550.0
 }

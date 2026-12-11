@@ -42,6 +42,10 @@
           "front"
         ],
         "severity": "minor",
+        "collision_mention": "affirmed",
+        "collision_phrases": [
+          "front impact"
+        ],
         "provenance": {
           "method": "form",
           "location": "#/incident/description"
@@ -72,6 +76,7 @@
         "effective_from": "2026-01-01",
         "effective_to": "2026-12-31",
         "policy_id": "POL-SYN-AUTO-002",
+        "origin": "policies_file",
         "provenance": {
           "method": "policy",
           "location": "policies.json#POL-SYN-AUTO-002"

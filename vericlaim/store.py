@@ -18,10 +18,10 @@ def _schema() -> dict:
     return json.loads(config.OFFICIAL_SCHEMA.read_text(encoding="utf-8"))
 
 
-def _absence(d: ClaimDossier, what: str, claim: str) -> Evidence:
-    return Evidence(evidence_id=f"ev-dossier-missing-{what}", source_type="form", source_ref=f"{d.claim_file}/attachments",
+def _absence(d: ClaimDossier, what: str, claim: str, ptr: str = "attachments") -> Evidence:
+    return Evidence(evidence_id=f"ev-dossier-missing-{what}", source_type="form", source_ref=f"{d.claim_file}/{ptr}",
                     claim=claim, confidence=config.CONF_ABSENCE,
-                    attributes={"missing": what, "provenance": {"method": "absence", "location": "#/attachments"}})
+                    attributes={"missing": what, "provenance": {"method": "absence", "location": f"#/{ptr}"}})
 
 
 def build_store(d: ClaimDossier, evidences: list[Evidence], issues: list[dict]) -> EvidenceStore:
@@ -38,6 +38,8 @@ def build_store(d: ClaimDossier, evidences: list[Evidence], issues: list[dict]) 
         evs.append(_absence(d, "repair-estimate", "Aucun montant de devis de réparation exploitable dans le dossier."))
     if not damage_images(evs):
         evs.append(_absence(d, "damage-image", "Aucune image exploitable montrant un dommage dans le dossier."))
+    if not any(e.evidence_id == "ev-form-description" for e in evs):  # C-03 requires a description
+        evs.append(_absence(d, "description", "Aucune description de l'incident (champ absent ou vide).", "incident/description"))
 
     details, issue_txt, run, possible = run_checks(evs)
     fraud = risk_index(details, run, possible)

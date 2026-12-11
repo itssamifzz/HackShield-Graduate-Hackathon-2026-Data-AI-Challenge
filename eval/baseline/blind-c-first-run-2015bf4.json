@@ -1,0 +1,109 @@
+{
+  "commit": "2015bf492d44a66047c98414f24670ca70d21819",
+  "status": "blind first run: the only blind measurement of set C (written by Claude in a separate conversation)",
+  "command": "python -m vericlaim run eval/blind --out <tmp>  (code of commit 2015bf4)",
+  "score": "10/11",
+  "exit_code": 1,
+  "scoring": "2015bf4 scorer: decision, route, fraud_risk and required citations (no amount check)",
+  "cases": [
+    {
+      "case": "BLD-01",
+      "decision": "covered / covered",
+      "route": "automatic / automatic",
+      "fraud_risk": "low / low",
+      "citations": "C-01, C-05 / C-01, C-05",
+      "row": "7",
+      "status": "PASS"
+    },
+    {
+      "case": "BLD-02",
+      "decision": "not_covered / not_covered",
+      "route": "automatic / automatic",
+      "fraud_risk": "low / low",
+      "citations": "C-01 / C-01",
+      "row": "1",
+      "status": "PASS"
+    },
+    {
+      "case": "BLD-03",
+      "decision": "not_covered / not_covered",
+      "route": "automatic / automatic",
+      "fraud_risk": "low / low",
+      "citations": "C-02 / C-02",
+      "row": "2a",
+      "status": "PASS"
+    },
+    {
+      "case": "BLD-04",
+      "decision": "undetermined / undetermined",
+      "route": "human_review / human_review",
+      "fraud_risk": "unknown / unknown",
+      "citations": "C-03 / C-03",
+      "row": "4",
+      "status": "PASS"
+    },
+    {
+      "case": "BLD-05",
+      "decision": "undetermined / undetermined",
+      "route": "fraud_review / fraud_review",
+      "fraud_risk": "high / high",
+      "citations": "C-01, C-04 / C-01, C-04",
+      "row": "3",
+      "status": "PASS"
+    },
+    {
+      "case": "BLD-06",
+      "decision": "undetermined / undetermined",
+      "route": "fraud_review / fraud_review",
+      "fraud_risk": "high / high",
+      "citations": "C-01, C-04 / C-01, C-04",
+      "row": "3",
+      "status": "PASS"
+    },
+    {
+      "case": "BLD-07",
+      "decision": "undetermined / undetermined",
+      "route": "fraud_review / fraud_review",
+      "fraud_risk": "high / high",
+      "citations": "C-01, C-04 / C-01, C-04",
+      "row": "3",
+      "status": "PASS"
+    },
+    {
+      "case": "BLD-08",
+      "decision": "undetermined / undetermined",
+      "route": "human_review / human_review",
+      "fraud_risk": "unknown / unknown",
+      "citations": "/",
+      "row": "2c",
+      "status": "PASS"
+    },
+    {
+      "case": "BLD-09",
+      "decision": "covered / covered",
+      "route": "automatic / automatic",
+      "fraud_risk": "low / low",
+      "citations": "C-01, C-05 / C-01, C-05",
+      "row": "7",
+      "status": "PASS"
+    },
+    {
+      "case": "BLD-10",
+      "decision": "not_covered / not_covered",
+      "route": "automatic / automatic",
+      "fraud_risk": "low / low",
+      "citations": "/",
+      "row": "2b",
+      "status": "PASS"
+    },
+    {
+      "case": "BLD-11",
+      "decision": "covered / undetermined",
+      "route": "automatic / human_review",
+      "fraud_risk": "low / unknown",
+      "citations": "C-01, C-05 / C-03",
+      "row": "4",
+      "status": "FAIL"
+    }
+  ]
+}

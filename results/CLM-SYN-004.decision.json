@@ -13,22 +13,24 @@
   "eligible_amount_cents": null,
   "citations": [
     "C-02",
+    "ev-form-description",
     "ev-form-incident-type"
   ],
   "assertions": [
     {
       "kind": "excluded",
-      "statement": "La panne mécanique sans collision assurée est exclue de la garantie collision.",
+      "statement": "La panne mécanique sans collision assurée est exclue de la garantie collision. La description exclut une collision.",
       "value": true,
       "cites": [
         "C-02",
-        "ev-form-incident-type"
+        "ev-form-incident-type",
+        "ev-form-description"
       ]
     }
   ],
   "confidence": 1.0,
   "needs_human_review": false,
   "error_states": [],
-  "explanation": "Non couvert (C-02) : La panne mécanique sans collision assurée est exclue de la garantie collision.",
+  "explanation": "Non couvert (C-02) : La panne mécanique sans collision assurée est exclue de la garantie collision. La description exclut une collision.",
   "eligible_amount_eur": null
 }

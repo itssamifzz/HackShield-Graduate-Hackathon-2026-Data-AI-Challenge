@@ -87,3 +87,140 @@ def amounts_in_text(text: str) -> list[int]:
         raw = re.sub(r"[\s  ]", "", m.group(1)).replace(",", ".")
         out.append(round(float(raw) * 100))
     return out
+
+
+# --------------------------------------------------------------------------- money in documents (exact cents)
+_CUR = r"(?:€|\beur(?:os?)?\b)"
+_NUM = r"[-−–]?\s?\d(?:[\d \u00a0\u202f.,']*\d)?"
+_MONEY = re.compile(rf"(?P<c1>{_CUR})\s*(?P<n1>{_NUM})|(?P<n2>{_NUM})\s*(?P<c2>{_CUR})", re.I)
+
+
+def parse_amount_cents(raw: str) -> int | None:
+    """'1 850,55' / '1.850,55' / '1,850.55' / '1850' -> exact integer cents. None if ambiguous or invalid.
+
+    A single separator followed by 1-2 digits is decimal; followed by groups of 3 digits it is a
+    thousands separator (no EUR amount has 3 decimals). Anything else is refused, never guessed.
+    """
+    s = re.sub(r"[ \u00a0\u202f']", "", raw)
+    if not re.fullmatch(r"\d[\d.,]*", s):
+        return None
+    if "," in s and "." in s:
+        dec = "," if s.rfind(",") > s.rfind(".") else "."
+        th = "." if dec == "," else ","
+        ip, frac = s.rsplit(dec, 1)
+        if not re.fullmatch(rf"\d{{1,3}}(?:{re.escape(th)}\d{{3}})*", ip):
+            return None
+        ip = ip.replace(th, "")
+    elif "," in s or "." in s:
+        parts = s.split("," if "," in s else ".")
+        if len(parts) == 2 and len(parts[1]) in (1, 2):
+            ip, frac = parts
+        elif 1 <= len(parts[0]) <= 3 and all(len(p) == 3 for p in parts[1:]):
+            ip, frac = "".join(parts), ""
+        else:
+            return None
+    else:
+        ip, frac = s, ""
+    if not ip.isdigit() or (frac and (not frac.isdigit() or len(frac) > 2)):
+        return None
+    return int(ip) * 100 + (int((frac + "0")[:2]) if frac else 0)
+
+
+def money_in_line(line: str) -> list[dict]:
+    """Every currency amount on one line: {'start', 'raw', 'cents' (None if unreadable), 'negative'}."""
+    out = []
+    for m in _MONEY.finditer(line):
+        raw = (m.group("n1") or m.group("n2") or "").strip()
+        negative = raw[:1] in "-−–"
+        out.append({"start": m.start(), "raw": raw, "negative": negative,
+                    "cents": None if negative else parse_amount_cents(raw)})
+    return out
+
+
+# label classes for an amount line of a quote (labels are folded first)
+_LABEL_TTC = re.compile(r"\bttc\b|t\.t\.c|toutes taxes comprises|tva (?:comprise|incluse)|\bincl(?:\.|uding|uded)?\s*(?:of\s+)?(?:vat|tax)"
+                        r"|(?:vat|tax|taxes) incl|gross total")
+_LABEL_HT = re.compile(r"\bht\b|h\.t\.|hors tax|sous[- ]?total|subtotal|\bexcl(?:\.|uding|uded)?\s*(?:of\s+)?(?:vat|tax)|before tax"
+                       r"|pre-?tax|\bnet\b")
+_LABEL_TAX = re.compile(r"\btva\b|\bvat\b|\btaxes?\b")
+
+
+def amount_label_class(label: str) -> str:
+    """'ttc' (tax-inclusive total), 'ht' (pre-tax / subtotal), 'tax' (the tax itself) or 'other'."""
+    t = fold(label)
+    if _LABEL_TTC.search(t):
+        return "ttc"
+    if _LABEL_HT.search(t):
+        return "ht"
+    if _LABEL_TAX.search(t):
+        return "tax"
+    return "other"
+
+
+# --------------------------------------------------------------------------- dates in documents
+_MONTHS = {
+    "janvier": 1, "janv": 1, "jan": 1, "january": 1, "fevrier": 2, "fevr": 2, "fev": 2, "feb": 2, "february": 2,
+    "mars": 3, "mar": 3, "march": 3, "avril": 4, "avr": 4, "apr": 4, "april": 4, "mai": 5, "may": 5,
+    "juin": 6, "jun": 6, "june": 6, "juillet": 7, "juil": 7, "jul": 7, "july": 7, "aout": 8, "aug": 8, "august": 8,
+    "septembre": 9, "sept": 9, "sep": 9, "september": 9, "octobre": 10, "oct": 10, "october": 10,
+    "novembre": 11, "nov": 11, "november": 11, "decembre": 12, "dec": 12, "december": 12,
+}
+_D_ISO = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
+_D_NUM = re.compile(r"\b(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})\b")
+_D_DMY = re.compile(r"\b(\d{1,2})(?:er|st|nd|rd|th)?\s+([a-z]+)\.?,?\s+(\d{4})\b")
+_D_MDY = re.compile(r"\b([a-z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b")
+
+
+def parse_date_text(text: str) -> tuple[str | None, str | None]:
+    """First supported date in a text -> (ISO date, format). Numeric dates are DAY-FIRST (French usage).
+
+    Supported: 2026-11-18, 18/11/2026, 18.11.2026, 18-11-2026, 18 novembre 2026, 18 nov. 2026,
+    November 18, 2026, 18 November 2026. An impossible day-first date is refused, never swapped.
+    """
+    from datetime import date
+
+    t = fold(text)
+    candidates = []
+    for rx, fmt in ((_D_ISO, "iso"), (_D_NUM, "dd/mm/yyyy"), (_D_DMY, "d month yyyy"), (_D_MDY, "month d, yyyy")):
+        for m in rx.finditer(t):
+            candidates.append((m.start(), fmt, m.groups()))
+    for _, fmt, g in sorted(candidates, key=lambda x: x[0]):
+        if fmt == "iso":
+            y, mo, d = int(g[0]), int(g[1]), int(g[2])
+        elif fmt == "dd/mm/yyyy":
+            d, mo, y = int(g[0]), int(g[1]), int(g[2])
+        elif fmt == "d month yyyy":
+            d, mo, y = int(g[0]), _MONTHS.get(g[1]), int(g[2])
+        else:
+            mo, d, y = _MONTHS.get(g[0]), int(g[1]), int(g[2])
+        if mo is None:
+            continue  # a word that is not a month name
+        try:
+            return date(y, mo, d).isoformat(), fmt
+        except ValueError:
+            return None, fmt  # date-shaped but impossible: refused, not guessed
+    return None, None
+
+
+# --------------------------------------------------------------------------- collision mentions in a narrative
+_COLLISION = re.compile(r"\b(collisions?|chocs?|accidents?|accroch\w*|percut\w*|heurt\w*|impacts?|crash\w*|carambolages?"
+                        r"|tamponn\w*|embout\w*|hit|struck|rear-ended|bumped)\b")
+_NEGATOR = re.compile(r"^(sans|aucune?|pas|ni|jamais|without|no|not|never|nor|non|n't)$")
+
+
+def collision_mention(text: str) -> tuple[str, list[str]]:
+    """Does a narrative affirm or deny a collision? -> ('affirmed' | 'negated' | 'none', matched phrases).
+
+    A mention is negated when one of the 3 words before it, in the same clause, is a negator
+    ('sans', 'aucun', 'pas', 'without', 'no'...). Deterministic wording rule, not language
+    understanding: it only blocks automatic outcomes, it never infers a missing incident type.
+    """
+    t = fold(text)
+    affirmed: list[str] = []
+    negated: list[str] = []
+    for m in _COLLISION.finditer(t):
+        clause = re.split(r"[.;:!?()]|\bmais\b|\bbut\b|\bpuis\b", t[max(0, m.start() - 60):m.start()])[-1]
+        words = re.findall(r"[a-z]+(?:'[a-z]+)?", clause.replace("n't", " n't"))[-3:]
+        phrase = (" ".join(words) + " " + m.group(0)).strip()
+        (negated if any(_NEGATOR.match(w) for w in words) else affirmed).append(phrase)
+    return ("affirmed" if affirmed else "negated" if negated else "none"), (affirmed or negated)

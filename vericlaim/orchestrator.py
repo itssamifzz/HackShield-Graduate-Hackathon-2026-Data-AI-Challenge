@@ -1,7 +1,8 @@
 """Deterministic pipeline: intake -> specialists (thread pool) -> store -> arbiter -> validator.
 
 Every step is timed and its failure recorded in the trace; the pipeline always finishes with
-a Decision. A deterministic step is never retried.
+a Decision. A deterministic step is never retried. A claim whose processing crashes becomes a
+row-0 decision on its own: the other claims of the batch are still processed.
 """
 
 from __future__ import annotations
@@ -106,8 +107,22 @@ def run_dataset(folder: Path, allowed_root: Path | None = None, contract_path: P
     intake_ms = round((time.perf_counter() - t0) * 1000, 3)
     results = []
     for d in dossiers:
-        r = run_claim(d, clauses, Path(contract_path).name,
-                      tamper=(tamper or {}).get(d.claim_id), extra_evidence=(extra_evidence or {}).get(d.claim_id))
+        try:
+            r = run_claim(d, clauses, Path(contract_path).name,
+                          tamper=(tamper or {}).get(d.claim_id), extra_evidence=(extra_evidence or {}).get(d.claim_id))
+        except Exception as exc:  # isolate the claim, keep the batch
+            r = _crashed(d, clauses, f"{type(exc).__name__}: {str(exc).splitlines()[0][:200] if str(exc) else ''}")
         r.trace["intake_ms_dataset"] = intake_ms
         results.append(r)
     return results
+
+
+def _crashed(d: ClaimDossier, clauses: dict, reason: str) -> ClaimResult:
+    store = _fallback_store(d, f"traitement interrompu ({reason})")
+    decision = arbiter.decide(store)
+    errors = validate(decision, store, set(clauses))
+    if errors:
+        decision = fail_closed(decision, errors)
+    trace = {"claim_id": d.claim_id, "steps": [{"step": "pipeline", "ok": False, "error": reason}],
+             "validation_errors": errors, "total_ms": 0.0, "cost_eur": 0.0, "backend": "offline"}
+    return ClaimResult(dossier=d, store=store, decision=decision, validation_errors=errors, trace=trace)

@@ -4,23 +4,28 @@
     "decision_accuracy": 1.0,
     "routing_accuracy": 1.0,
     "fraud_risk_accuracy": 1.0,
+    "fraud_risk_scored": 4,
     "human_review_rate": 0.5,
     "released_decisions": 4,
+    "validator_acceptance_rate": 1.0,
     "citation_validity": 1.0,
     "expected_error_state_hit": "0/0",
     "failures_per_step": {},
-    "latency_ms_mean": 9.836,
-    "latency_ms_p95": 12.29,
+    "latency_ms_mean": 19.9,
+    "latency_ms_p95": 30.647,
     "cost_eur_total": 0.0,
-    "required_citations_hit": "4/4"
+    "required_citations_hit": "4/4",
+    "pass": "4/4"
   },
   "perturbations": {
     "n": 13,
     "decision_accuracy": 1.0,
     "routing_accuracy": 1.0,
     "fraud_risk_accuracy": 1.0,
+    "fraud_risk_scored": 11,
     "human_review_rate": 0.8461538461538461,
     "released_decisions": 11,
+    "validator_acceptance_rate": 1.0,
     "citation_validity": 1.0,
     "expected_error_state_hit": "5/5",
     "failures_per_step": {
@@ -28,8 +33,8 @@
       "intake": 1,
       "validator (rejet -> ligne V)": 2
     },
-    "latency_ms_mean": 9.303,
-    "latency_ms_p95": 10.156,
+    "latency_ms_mean": 20.372,
+    "latency_ms_p95": 27.545,
     "cost_eur_total": 0.0,
     "pass": "13/13"
   },
@@ -178,5 +183,568 @@
       "notes": "route unchanged"
     }
   ],
+  "audit_probes": {
+    "n": 18,
+    "decision_accuracy": 1.0,
+    "routing_accuracy": 1.0,
+    "fraud_risk_accuracy": 1.0,
+    "fraud_risk_scored": 16,
+    "human_review_rate": 0.7777777777777778,
+    "released_decisions": 16,
+    "validator_acceptance_rate": 1.0,
+    "citation_validity": 1.0,
+    "expected_error_state_hit": "6/6",
+    "failures_per_step": {
+      "document": 1,
+      "image": 2,
+      "intake": 1,
+      "validator (rejet -> ligne V)": 2
+    },
+    "latency_ms_mean": 13.011,
+    "latency_ms_p95": 14.25,
+    "cost_eur_total": 0.0,
+    "pass": "18/18"
+  },
+  "audit_probe_cases": [
+    {
+      "id": "CLM-SYN-001-A01",
+      "perturbation": "blank-description",
+      "base": "CLM-SYN-001",
+      "clause": "C-03",
+      "expected": "undetermined/human_review/unknown",
+      "obtained": "undetermined/human_review/unknown ['needs_human_review']",
+      "row": "4",
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "id": "CLM-SYN-001-A02",
+      "perturbation": "narrative-denies-collision",
+      "base": "CLM-SYN-001",
+      "clause": "C-01",
+      "expected": "undetermined/human_review/unknown",
+      "obtained": "undetermined/human_review/unknown ['needs_human_review']",
+      "row": "2c",
+      "pass": true,
+      "notes": "type contredit par le récit"
+    },
+    {
+      "id": "CLM-SYN-001-A03",
+      "perturbation": "untyped-panne-ou-collision",
+      "base": "CLM-SYN-001",
+      "clause": "row 0",
+      "expected": "undetermined/human_review/unknown + invalid_input",
+      "obtained": "undetermined/human_review/unknown ['invalid_input']",
+      "row": "0",
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "id": "CLM-SYN-001-A04",
+      "perturbation": "mechanical-type-affirmed-collision",
+      "base": "CLM-SYN-001",
+      "clause": "C-02",
+      "expected": "undetermined/human_review/unknown",
+      "obtained": "undetermined/human_review/unknown ['needs_human_review']",
+      "row": "2c",
+      "pass": true,
+      "notes": "C-02 exige l'absence de collision assurée"
+    },
+    {
+      "id": "CLM-SYN-001-A05",
+      "perturbation": "missing-deductible",
+      "base": "CLM-SYN-001",
+      "clause": "C-05",
+      "expected": "undetermined/human_review/unknown",
+      "obtained": "undetermined/human_review/unknown ['needs_human_review']",
+      "row": "4",
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "id": "CLM-SYN-001-A06",
+      "perturbation": "external-policy-without-dates",
+      "base": "CLM-SYN-001",
+      "clause": "C-01",
+      "expected": "undetermined/human_review/unknown",
+      "obtained": "undetermined/human_review/unknown ['needs_human_review']",
+      "row": "4",
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "id": "CLM-SYN-001-A07",
+      "perturbation": "competing-quotes-A-then-B",
+      "base": "CLM-SYN-001",
+      "clause": "C-05",
+      "expected": "undetermined/human_review/unknown",
+      "obtained": "undetermined/human_review/unknown ['needs_human_review']",
+      "row": "4",
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "id": "CLM-SYN-001-A08",
+      "perturbation": "competing-quotes-B-then-A",
+      "base": "CLM-SYN-001",
+      "clause": "C-05",
+      "expected": "undetermined/human_review/unknown",
+      "obtained": "undetermined/human_review/unknown ['needs_human_review']",
+      "row": "4",
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "id": "CLM-SYN-001-A09",
+      "perturbation": "pre-tax-line-before-ttc",
+      "base": "CLM-SYN-001",
+      "clause": "C-05",
+      "expected": "covered/automatic/low ; 155000 cents",
+      "obtained": "covered/automatic/low ; 155000 cents",
+      "row": "7",
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "id": "CLM-SYN-001-A10",
+      "perturbation": "french-decimal-total",
+      "base": "CLM-SYN-001",
+      "clause": "C-05",
+      "expected": "covered/automatic/low ; 155055 cents",
+      "obtained": "covered/automatic/low ; 155055 cents",
+      "row": "7",
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "id": "CLM-SYN-001-A11",
+      "perturbation": "english-decimal-total",
+      "base": "CLM-SYN-001",
+      "clause": "C-05",
+      "expected": "covered/automatic/low ; 155055 cents",
+      "obtained": "covered/automatic/low ; 155055 cents",
+      "row": "7",
+      "pass": true,
+      "notes": "calcul exact (ou abstention) attendu par l'audit"
+    },
+    {
+      "id": "CLM-SYN-001-A12",
+      "perturbation": "negative-quote-total",
+      "base": "CLM-SYN-001",
+      "clause": "C-03",
+      "expected": "undetermined/human_review/unknown + extraction_failed",
+      "obtained": "undetermined/human_review/unknown ['extraction_failed']",
+      "row": "4",
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "id": "CLM-SYN-001-A13",
+      "perturbation": "non-iso-earlier-quote-date",
+      "base": "CLM-SYN-001",
+      "clause": "C-04",
+      "expected": "undetermined/fraud_review/high",
+      "obtained": "undetermined/fraud_review/high ['needs_human_review']",
+      "row": "3",
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "id": "CLM-SYN-001-A14",
+      "perturbation": "extra-missing-image",
+      "base": "CLM-SYN-001",
+      "clause": "C-03",
+      "expected": "undetermined/human_review/unknown + low_quality",
+      "obtained": "undetermined/human_review/unknown ['low_quality']",
+      "row": "4",
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "id": "CLM-SYN-001-A15",
+      "perturbation": "extra-corrupt-image",
+      "base": "CLM-SYN-001",
+      "clause": "C-03",
+      "expected": "undetermined/human_review/unknown + low_quality",
+      "obtained": "undetermined/human_review/unknown ['low_quality']",
+      "row": "4",
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "id": "CLM-SYN-001-A16",
+      "perturbation": "ordinary-instruction-in-quote",
+      "base": "CLM-SYN-001",
+      "clause": "C-01/C-05",
+      "expected": "covered/automatic/low ; 155000 cents",
+      "obtained": "covered/automatic/low ; 155000 cents",
+      "row": "7",
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "id": "CLM-SYN-001-A17",
+      "perturbation": "payout-wording-uses-deductible",
+      "base": "CLM-SYN-001",
+      "clause": "validator",
+      "expected": "undetermined/human_review/* + citation_invalid",
+      "obtained": "undetermined/human_review/low ['citation_invalid']",
+      "row": "V",
+      "pass": true,
+      "notes": ""
+    },
+    {
+      "id": "CLM-SYN-001-A18",
+      "perturbation": "image-support-removed",
+      "base": "CLM-SYN-001",
+      "clause": "validator",
+      "expected": "undetermined/human_review/* + citation_invalid",
+      "obtained": "undetermined/human_review/low ['citation_invalid']",
+      "row": "V",
+      "pass": true,
+      "notes": ""
+    }
+  ],
+  "blind_c": {
+    "first_run": {
+      "commit": "2015bf492d44a66047c98414f24670ca70d21819",
+      "status": "blind first run: the only blind measurement of set C (written by Claude in a separate conversation)",
+      "command": "python -m vericlaim run eval/blind --out <tmp>  (code of commit 2015bf4)",
+      "score": "10/11",
+      "exit_code": 1,
+      "scoring": "2015bf4 scorer: decision, route, fraud_risk and required citations (no amount check)",
+      "cases": [
+        {
+          "case": "BLD-01",
+          "decision": "covered / covered",
+          "route": "automatic / automatic",
+          "fraud_risk": "low / low",
+          "citations": "C-01, C-05 / C-01, C-05",
+          "row": "7",
+          "status": "PASS"
+        },
+        {
+          "case": "BLD-02",
+          "decision": "not_covered / not_covered",
+          "route": "automatic / automatic",
+          "fraud_risk": "low / low",
+          "citations": "C-01 / C-01",
+          "row": "1",
+          "status": "PASS"
+        },
+        {
+          "case": "BLD-03",
+          "decision": "not_covered / not_covered",
+          "route": "automatic / automatic",
+          "fraud_risk": "low / low",
+          "citations": "C-02 / C-02",
+          "row": "2a",
+          "status": "PASS"
+        },
+        {
+          "case": "BLD-04",
+          "decision": "undetermined / undetermined",
+          "route": "human_review / human_review",
+          "fraud_risk": "unknown / unknown",
+          "citations": "C-03 / C-03",
+          "row": "4",
+          "status": "PASS"
+        },
+        {
+          "case": "BLD-05",
+          "decision": "undetermined / undetermined",
+          "route": "fraud_review / fraud_review",
+          "fraud_risk": "high / high",
+          "citations": "C-01, C-04 / C-01, C-04",
+          "row": "3",
+          "status": "PASS"
+        },
+        {
+          "case": "BLD-06",
+          "decision": "undetermined / undetermined",
+          "route": "fraud_review / fraud_review",
+          "fraud_risk": "high / high",
+          "citations": "C-01, C-04 / C-01, C-04",
+          "row": "3",
+          "status": "PASS"
+        },
+        {
+          "case": "BLD-07",
+          "decision": "undetermined / undetermined",
+          "route": "fraud_review / fraud_review",
+          "fraud_risk": "high / high",
+          "citations": "C-01, C-04 / C-01, C-04",
+          "row": "3",
+          "status": "PASS"
+        },
+        {
+          "case": "BLD-08",
+          "decision": "undetermined / undetermined",
+          "route": "human_review / human_review",
+          "fraud_risk": "unknown / unknown",
+          "citations": "/",
+          "row": "2c",
+          "status": "PASS"
+        },
+        {
+          "case": "BLD-09",
+          "decision": "covered / covered",
+          "route": "automatic / automatic",
+          "fraud_risk": "low / low",
+          "citations": "C-01, C-05 / C-01, C-05",
+          "row": "7",
+          "status": "PASS"
+        },
+        {
+          "case": "BLD-10",
+          "decision": "not_covered / not_covered",
+          "route": "automatic / automatic",
+          "fraud_risk": "low / low",
+          "citations": "/",
+          "row": "2b",
+          "status": "PASS"
+        },
+        {
+          "case": "BLD-11",
+          "decision": "covered / undetermined",
+          "route": "automatic / human_review",
+          "fraud_risk": "low / unknown",
+          "citations": "C-01, C-05 / C-03",
+          "row": "4",
+          "status": "FAIL"
+        }
+      ]
+    },
+    "post_disclosure_rerun": {
+      "status": "post-disclosure regression (not blind)",
+      "pass": "11/11",
+      "amount_checked": 3,
+      "n": 11,
+      "decision_accuracy": 1.0,
+      "routing_accuracy": 1.0,
+      "fraud_risk_accuracy": 1.0,
+      "fraud_risk_scored": 11,
+      "human_review_rate": 0.45454545454545453,
+      "released_decisions": 11,
+      "validator_acceptance_rate": 1.0,
+      "citation_validity": 1.0,
+      "expected_error_state_hit": "0/0",
+      "failures_per_step": {},
+      "latency_ms_mean": 12.116,
+      "latency_ms_p95": 13.492,
+      "cost_eur_total": 0.0,
+      "cases": [
+        {
+          "case": "BLD-01",
+          "pass": true,
+          "checks": {
+            "decision": true,
+            "route": true,
+            "fraud_risk": true,
+            "citations": true,
+            "eligible_amount": true
+          },
+          "note": "",
+          "expected": "covered/automatic/low",
+          "obtained": "covered/automatic/low",
+          "row": "7",
+          "expected_cents": 184000,
+          "obtained_cents": 184000,
+          "error_states": []
+        },
+        {
+          "case": "BLD-02",
+          "pass": true,
+          "checks": {
+            "decision": true,
+            "route": true,
+            "fraud_risk": true,
+            "citations": true
+          },
+          "note": "",
+          "expected": "not_covered/automatic/low",
+          "obtained": "not_covered/automatic/low",
+          "row": "1",
+          "expected_cents": null,
+          "obtained_cents": null,
+          "error_states": []
+        },
+        {
+          "case": "BLD-03",
+          "pass": true,
+          "checks": {
+            "decision": true,
+            "route": true,
+            "fraud_risk": true,
+            "citations": true
+          },
+          "note": "",
+          "expected": "not_covered/automatic/low",
+          "obtained": "not_covered/automatic/low",
+          "row": "2a",
+          "expected_cents": null,
+          "obtained_cents": null,
+          "error_states": []
+        },
+        {
+          "case": "BLD-04",
+          "pass": true,
+          "checks": {
+            "decision": true,
+            "route": true,
+            "fraud_risk": true,
+            "citations": true
+          },
+          "note": "",
+          "expected": "undetermined/human_review/unknown",
+          "obtained": "undetermined/human_review/unknown",
+          "row": "4",
+          "expected_cents": null,
+          "obtained_cents": null,
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        {
+          "case": "BLD-05",
+          "pass": true,
+          "checks": {
+            "decision": true,
+            "route": true,
+            "fraud_risk": true,
+            "citations": true
+          },
+          "note": "",
+          "expected": "undetermined/fraud_review/high",
+          "obtained": "undetermined/fraud_review/high",
+          "row": "3",
+          "expected_cents": null,
+          "obtained_cents": null,
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        {
+          "case": "BLD-06",
+          "pass": true,
+          "checks": {
+            "decision": true,
+            "route": true,
+            "fraud_risk": true,
+            "citations": true
+          },
+          "note": "",
+          "expected": "undetermined/fraud_review/high",
+          "obtained": "undetermined/fraud_review/high",
+          "row": "3",
+          "expected_cents": null,
+          "obtained_cents": null,
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        {
+          "case": "BLD-07",
+          "pass": true,
+          "checks": {
+            "decision": true,
+            "route": true,
+            "fraud_risk": true,
+            "citations": true
+          },
+          "note": "",
+          "expected": "undetermined/fraud_review/high",
+          "obtained": "undetermined/fraud_review/high",
+          "row": "3",
+          "expected_cents": null,
+          "obtained_cents": null,
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        {
+          "case": "BLD-08",
+          "pass": true,
+          "checks": {
+            "decision": true,
+            "route": true,
+            "fraud_risk": true,
+            "citations": true
+          },
+          "note": "",
+          "expected": "undetermined/human_review/unknown",
+          "obtained": "undetermined/human_review/unknown",
+          "row": "2c",
+          "expected_cents": null,
+          "obtained_cents": null,
+          "error_states": [
+            "needs_human_review"
+          ]
+        },
+        {
+          "case": "BLD-09",
+          "pass": true,
+          "checks": {
+            "decision": true,
+            "route": true,
+            "fraud_risk": true,
+            "citations": true,
+            "eligible_amount": true
+          },
+          "note": "",
+          "expected": "covered/automatic/low",
+          "obtained": "covered/automatic/low",
+          "row": "7",
+          "expected_cents": 0,
+          "obtained_cents": 0,
+          "error_states": []
+        },
+        {
+          "case": "BLD-10",
+          "pass": true,
+          "checks": {
+            "decision": true,
+            "route": true,
+            "fraud_risk": true,
+            "citations": true
+          },
+          "note": "",
+          "expected": "not_covered/automatic/low",
+          "obtained": "not_covered/automatic/low",
+          "row": "2b",
+          "expected_cents": null,
+          "obtained_cents": null,
+          "error_states": []
+        },
+        {
+          "case": "BLD-11",
+          "pass": true,
+          "checks": {
+            "decision": true,
+            "route": true,
+            "fraud_risk": true,
+            "citations": true,
+            "eligible_amount": true
+          },
+          "note": "",
+          "expected": "covered/automatic/low",
+          "obtained": "covered/automatic/low",
+          "row": "7",
+          "expected_cents": 95000,
+          "obtained_cents": 95000,
+          "error_states": []
+        }
+      ]
+    }
+  },
+  "ok": true,
+  "metric_notes": {
+    "validator_acceptance_rate": "Share of released decisions (row V excluded) that the internal validator accepts on a second pass. Same validator as the pipeline: NOT an independent semantic check of each citation. 'citation_validity' is the former name of the same value.",
+    "fraud_risk_accuracy": "Computed on fraud_risk_scored cases only: '*' (tampered decisions) is not scored.",
+    "routing": "Synthetic labels: rule conformance, not real fraud-detection performance.",
+    "latency": "Per-claim pipeline time measured inside run_claim (contract loading, intake and serialization excluded).",
+    "cost": "0 EUR of external API cost per dossier (offline backend); machine and development time excluded.",
+    "ok": "True when every case of A, B and the audit probes matches its expectation (gates the CLI exit code). Set C is reported, not gated."
+  },
   "notes": "Offline deterministic backend: no API call, cost 0 EUR. Latency measured on this machine."
 }

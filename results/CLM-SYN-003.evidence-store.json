@@ -40,6 +40,8 @@
         "text": "Major damage reported after an alleged overnight incident.",
         "zones": [],
         "severity": "major",
+        "collision_mention": "none",
+        "collision_phrases": [],
         "provenance": {
           "method": "form",
           "location": "#/incident/description"
@@ -70,6 +72,7 @@
         "effective_from": "2026-06-01",
         "effective_to": "2026-12-31",
         "policy_id": "POL-SYN-AUTO-003",
+        "origin": "policies_file",
         "provenance": {
           "method": "policy",
           "location": "policies.json#POL-SYN-AUTO-003"
@@ -110,10 +113,11 @@
       "evidence_id": "ev-pdf-repair-estimate-amount",
       "source_type": "pdf",
       "source_ref": "repair-estimate.txt#Montant total TTC",
-      "claim": "Le devis indique un montant de 1850 EUR.",
+      "claim": "Le devis indique un total TTC de 1850 EUR.",
       "confidence": 0.99,
       "attributes": {
         "amount_cents": 185000,
+        "basis": "TTC",
         "provenance": {
           "method": "regex",
           "location": "Montant total TTC",
@@ -129,6 +133,7 @@
       "confidence": 0.99,
       "attributes": {
         "date": "2026-11-18",
+        "format": "iso",
         "provenance": {
           "method": "regex",
           "location": "Date du devis",
