@@ -101,7 +101,8 @@ def _recompute(a: Assertion, evs: list[Evidence], clauses: set[str], store: Evid
         desc = store.get("ev-form-description")
         if desc is not None:
             _need(desc in evs, "excluded: the declared narrative must be cited")
-            _need(desc.attributes.get("collision_mention", "none") != "affirmed", "excluded: the narrative affirms a collision")
+            _need(desc.attributes.get("collision_mention", "none") not in ("affirmed", "ambiguous"),
+                  "excluded: the narrative affirms a collision or is ambiguous")
     elif k == "coverage_absent":
         need = rules.needed_coverage(_one_of(evs, "ev-form-incident-type").attributes["incident_type"])
         _need(need is not None and v == need and need not in _one_of(evs, "ev-policy-coverage").attributes["coverage"], "coverage_absent does not hold")

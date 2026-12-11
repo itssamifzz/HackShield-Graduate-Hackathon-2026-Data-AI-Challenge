@@ -11,8 +11,8 @@
     "citation_validity": 1.0,
     "expected_error_state_hit": "0/0",
     "failures_per_step": {},
-    "latency_ms_mean": 19.9,
-    "latency_ms_p95": 30.647,
+    "latency_ms_mean": 10.933,
+    "latency_ms_p95": 14.448,
     "cost_eur_total": 0.0,
     "required_citations_hit": "4/4",
     "pass": "4/4"
@@ -33,8 +33,8 @@
       "intake": 1,
       "validator (rejet -> ligne V)": 2
     },
-    "latency_ms_mean": 20.372,
-    "latency_ms_p95": 27.545,
+    "latency_ms_mean": 10.35,
+    "latency_ms_p95": 14.314,
     "cost_eur_total": 0.0,
     "pass": "13/13"
   },
@@ -200,8 +200,8 @@
       "intake": 1,
       "validator (rejet -> ligne V)": 2
     },
-    "latency_ms_mean": 13.011,
-    "latency_ms_p95": 14.25,
+    "latency_ms_mean": 11.891,
+    "latency_ms_p95": 16.511,
     "cost_eur_total": 0.0,
     "pass": "18/18"
   },
@@ -530,8 +530,8 @@
       "citation_validity": 1.0,
       "expected_error_state_hit": "0/0",
       "failures_per_step": {},
-      "latency_ms_mean": 12.116,
-      "latency_ms_p95": 13.492,
+      "latency_ms_mean": 12.88,
+      "latency_ms_p95": 15.358,
       "cost_eur_total": 0.0,
       "cases": [
         {

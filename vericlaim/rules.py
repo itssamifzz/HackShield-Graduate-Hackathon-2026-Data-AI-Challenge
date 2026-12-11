@@ -33,11 +33,15 @@ def needed_coverage(incident_type: str) -> str | None:
 
 
 def type_narrative_conflict(incident_type: str, collision_mention: str) -> bool:
-    """Declared type contradicted by the declared narrative: mechanical failure whose description
-    affirms a collision (C-02 needs 'without an insured collision'), or a collision whose
-    description only denies any collision."""
-    return (incident_type in config.EXCLUDED_TYPES and collision_mention == "affirmed") or (
-        incident_type == "collision" and collision_mention == "negated")
+    """Declared type contradicted, or left in doubt, by the declared narrative: mechanical failure
+    whose description affirms a collision (C-02 needs 'without an insured collision'), a collision
+    whose description only denies any collision, or either type with an ambiguous description
+    (mixed or uncertain mentions): never decided automatically."""
+    if incident_type in config.EXCLUDED_TYPES:
+        return collision_mention in ("affirmed", "ambiguous")
+    if incident_type == "collision":
+        return collision_mention in ("negated", "ambiguous")
+    return False
 
 
 def eligible(quote_cents: int, deductible_cents: int) -> int:

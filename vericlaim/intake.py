@@ -96,6 +96,12 @@ def _text(value: Any) -> str | None:
 
 
 def _coverage(value: Any, errors: list[str]) -> list[str]:
+    """Normalised coverage list. Missing, null or blank coverage is NOT an empty cover: it is recorded as
+    a dossier error (row 0, human review) so that no automatic refusal rests on absent information.
+    An explicitly empty list states that nothing is covered (row 2b applies)."""
+    if value is None or (isinstance(value, str) and not value.strip()):
+        errors.append("policy coverage not stated (missing, null or blank): never read as an absence of cover")
+        return []
     items = [value] if isinstance(value, str) else value if isinstance(value, list) else None
     if items is None:
         errors.append(f"policy coverage is not a list: {value!r}")
@@ -153,7 +159,7 @@ def _policy(pol: dict, origin: str, errors: list[str]) -> PolicyRecord:
         product=product if isinstance(product, str) else None,
         effective_from=_parse_date(pol.get("effective_from"), "effective_from", errors),
         effective_to=_parse_date(pol.get("effective_to"), "effective_to", errors),
-        coverage=_coverage(pol.get("coverage", []), errors),
+        coverage=_coverage(pol.get("coverage"), errors),  # absent/null stays "not stated", never []
         deductible_cents=_euros_to_cents(pol.get("deductible_eur"), "deductible", errors),  # absent/null stays None
         origin=origin,
     )

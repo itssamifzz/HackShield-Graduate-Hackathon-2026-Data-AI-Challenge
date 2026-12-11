@@ -13,8 +13,8 @@ Généré par `python -m vericlaim eval`. Backend hors ligne, déterministe.
 | Décisions publiées acceptées par le validateur interne | 100.0 % | 100.0 % | 100.0 % |
 | Décisions publiées (hors ligne V) | 4 | 11 | 16 |
 | États d'erreur attendus obtenus | 0/0 | 5/5 | 6/6 |
-| Latence moyenne (ms) | 19.9 | 20.372 | 13.011 |
-| Latence p95 (ms) | 30.647 | 27.545 | 14.25 |
+| Latence moyenne (ms) | 10.933 | 10.35 | 11.891 |
+| Latence p95 (ms) | 14.448 | 14.314 | 16.511 |
 | Coût API externe (EUR) | 0.0 | 0.0 | 0.0 |
 | Citations requises présentes | 4/4 | - | - |
 | Cas conformes | 4/4 | 13/13 | 18/18 |

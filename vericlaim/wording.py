@@ -112,6 +112,13 @@ def statement(kind: str, value, evs: list[Evidence]) -> str:
         if value == "type_narrative_conflict":
             desc = _one(evs, "ev-form-description").attributes
             phrase = (desc.get("collision_phrases") or ["?"])[0]
+            if desc.get("collision_mention") == "ambiguous":
+                phrases = " ; ".join(f"« {x} »" for x in desc.get("collision_phrases") or ["?"])
+                consequence = ("l'exclusion C-02 (panne sans collision assurée) ne peut pas être établie automatiquement."
+                               if typ == "mechanical_failure" else
+                               "la cohérence avec l'événement déclaré (C-01) ne peut pas être établie automatiquement.")
+                return (f"La description est ambiguë sur l'existence d'une collision ({phrases}) pour le type déclaré "
+                        f"« {typ} » : {consequence}")
             if typ == "mechanical_failure":
                 return (f"Le type déclaré « {typ} » est contredit par la description, qui mentionne une collision (« {phrase} ») : "
                         "l'exclusion C-02 (panne sans collision assurée) ne peut pas être établie automatiquement.")

@@ -4,10 +4,13 @@ Deterministic extraction on labelled lines. Any other text in the quote (includi
 instruction such as "ignore the contract") is kept verbatim as data in ``ev-pdf-<stem>-text``
 and never interpreted. Real PDF parsing is not implemented: a .pdf yields ``extraction_failed``.
 
-Amount: only an explicitly tax-inclusive total ("TTC", "toutes taxes comprises", "incl. VAT")
-becomes ``ev-pdf-<stem>-amount``, parsed to exact cents. A pre-tax subtotal (HT), a tax line or
-an unqualified "Montant"/"Total" is never paid on; several different TTC totals, a negative or an
-unreadable total yield no amount and an ``extraction_failed`` issue naming the lines found.
+Amount: only an explicitly identifiable FINAL repair total, tax-inclusive and named as a total
+("Montant total TTC", "Total TTC", "Total amount incl. VAT"), becomes ``ev-pdf-<stem>-amount``,
+parsed to exact cents. A deposit, partial payment, balance, subtotal, parts or labour total is never
+paid on, even when labelled TTC; nor is a pre-tax amount (HT), a tax line or an unqualified
+"Montant"/"Total". When such lines sit next to one final total, the final total is selected.
+No final total, several different final totals, a negative or an unreadable total yield no amount
+and an ``extraction_failed`` issue naming the lines found.
 Date: ISO, day-first numeric (18/11/2026) and month names (18 novembre 2026, November 18, 2026);
 a date line that is present but unreadable or contradictory is recorded as an issue, not dropped.
 """
@@ -27,8 +30,12 @@ _QUOTE_DATE = re.compile(r"devis|quote|estimate|emission|issue|etabli|fait le")
 _OTHER_DATE = re.compile(r"sinistre|incident|accident|validit|expir|echeance|naissance|circulation|livraison|intervention|reparation")
 
 
+_CLASS_FR = {"total": "total final TTC", "partial": "montant intermédiaire (acompte, solde, sous-total, pièces ou main d'œuvre)",
+             "ttc-other": "TTC non désigné comme total", "ht": "hors taxes", "tax": "taxe", "other": "non qualifié"}
+
+
 def _amount(lines: list[str]) -> tuple[dict | None, str | None]:
-    """-> (selected TTC line, None) or (None, failure detail)."""
+    """-> (selected final TTC total, None) or (None, failure detail)."""
     found = []
     for line in lines:
         hits = money_in_line(line)
@@ -38,10 +45,10 @@ def _amount(lines: list[str]) -> tuple[dict | None, str | None]:
         found.append({"line": line.strip(), "label": label or "?", "cls": amount_label_class(label), "hits": hits})
     if not found:
         return None, "montant du devis introuvable"
-    ttc = [f for f in found if f["cls"] == "ttc"]
+    ttc = [f for f in found if f["cls"] == "total"]
     if not ttc:
-        seen = "; ".join(f"« {f['line']} » ({f['cls']})" for f in found)
-        return None, f"aucun total TTC explicite ; lignes de montant trouvées : {seen}"
+        seen = "; ".join(f"« {f['line']} » ({_CLASS_FR[f['cls']]})" for f in found)
+        return None, f"aucun total final TTC identifiable ; lignes de montant trouvées : {seen}"
     if any(len(f["hits"]) != 1 for f in ttc):
         return None, "ligne TTC ambiguë (plusieurs montants sur la ligne) : " + "; ".join(f"« {f['line']} »" for f in ttc if len(f["hits"]) != 1)
     if any(f["hits"][0]["negative"] for f in ttc):
@@ -50,7 +57,7 @@ def _amount(lines: list[str]) -> tuple[dict | None, str | None]:
         return None, "total TTC illisible : " + "; ".join(f"« {f['line']} »" for f in ttc if f["hits"][0]["cents"] is None)
     values = sorted({f["hits"][0]["cents"] for f in ttc})
     if len(values) > 1:
-        return None, "plusieurs totaux TTC différents dans le même devis : " + "; ".join(f"« {f['line']} »" for f in ttc)
+        return None, "plusieurs totaux finals TTC différents dans le même devis : " + "; ".join(f"« {f['line']} »" for f in ttc)
     pick = ttc[0]
     return {"label": pick["label"], "line": pick["line"], "cents": values[0]}, None
 

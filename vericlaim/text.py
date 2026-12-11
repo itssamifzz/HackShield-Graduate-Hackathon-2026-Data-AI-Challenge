@@ -143,13 +143,29 @@ _LABEL_TTC = re.compile(r"\bttc\b|t\.t\.c|toutes taxes comprises|tva (?:comprise
 _LABEL_HT = re.compile(r"\bht\b|h\.t\.|hors tax|sous[- ]?total|subtotal|\bexcl(?:\.|uding|uded)?\s*(?:of\s+)?(?:vat|tax)|before tax"
                        r"|pre-?tax|\bnet\b")
 _LABEL_TAX = re.compile(r"\btva\b|\bvat\b|\btaxes?\b")
+# An intermediate amount, even when labelled TTC / incl. VAT: deposit, partial payment, balance, subtotal,
+# parts or labour total. It is never the repair total on which C-05 applies.
+_LABEL_PARTIAL = re.compile(
+    r"sous[- ]?totaux?|subtotal|acomptes?|\bavances?\b|arrhes|deja (?:verse|paye|regle)|\bversee?s?\b|versement"
+    r"|reste (?:a payer|du)|\bsolde\b|partiel|\bpartial|deposit|down ?payment|\badvance|already paid|\bpaid\b"
+    r"|\bbalance\b|amount due|\bdue\b|\bpieces?\b|\bparts?\b|main[- ]d['’]?\s?(?:oe|œ)uvre|\blabou?r\b|fournitures?")
+_LABEL_TOTAL = re.compile(r"\btotal\b|\bmontant\b|\bamount\b")
 
 
 def amount_label_class(label: str) -> str:
-    """'ttc' (tax-inclusive total), 'ht' (pre-tax / subtotal), 'tax' (the tax itself) or 'other'."""
+    """Class of an amount line of a quote, from its label.
+
+    'total' = the final repair total: tax-inclusive (TTC / incl. VAT) AND named as a total or an amount
+    ("Montant total TTC", "Total TTC", "Total amount incl. VAT"); the only class that can be paid on.
+    'partial' = deposit, partial payment, balance, subtotal, parts or labour total, even when TTC.
+    'ttc-other' = tax-inclusive but not identifiable as the total ("Prix TTC"). 'ht' = pre-tax,
+    'tax' = the tax itself, 'other' = unqualified ("Total", "Montant").
+    """
     t = fold(label)
+    if _LABEL_PARTIAL.search(t):
+        return "partial"
     if _LABEL_TTC.search(t):
-        return "ttc"
+        return "total" if _LABEL_TOTAL.search(t) else "ttc-other"
     if _LABEL_HT.search(t):
         return "ht"
     if _LABEL_TAX.search(t):
@@ -206,21 +222,50 @@ def parse_date_text(text: str) -> tuple[str | None, str | None]:
 _COLLISION = re.compile(r"\b(collisions?|chocs?|accidents?|accroch\w*|percut\w*|heurt\w*|impacts?|crash\w*|carambolages?"
                         r"|tamponn\w*|embout\w*|hit|struck|rear-ended|bumped)\b")
 _NEGATOR = re.compile(r"^(sans|aucune?|pas|ni|jamais|without|no|not|never|nor|non|n't)$")
+_CLAUSE_END = re.compile(r"[.;:!?()]|\bmais\b|\bbut\b|\bpuis\b|\bhowever\b|\bcependant\b")
+# A predicate placed AFTER the mention that denies the event itself ("la collision a ete exclue",
+# "le choc n'a pas eu lieu", "the collision was ruled out", "a collision never happened").
+_POST_DENIAL = re.compile(
+    r"\b(?:exclue?s?|ecartee?s?|dementie?s?|niee?s?|infirmee?s?|refutee?s?|inexistante?s?)\b"
+    r"|\b(?:pas|jamais) eu lieu\b|ne s'est (?:pas|jamais) produite?s?\b|n'est (?:pas|jamais) survenue?s?\b"
+    r"|\bruled out\b|\bexcluded\b|\bdenied\b|\bdisproved\b"
+    r"|\b(?:did not|didn't|has not|hasn't|had not|hadn't) (?:occur|happen|take place)\w*|\bnever (?:occurred|happened|took place)\b")
+# Any other verbal negation right after the mention leaves the narrative undecided ("le choc n'a pas ete confirme").
+_POST_NEGATION = re.compile(r"\bne\b|\bn'|\bnot\b|\bnever\b|n't\b|\bpas\b|\bjamais\b")
+_POST_DENIAL_WORDS, _POST_NEGATION_WORDS = 8, 4
 
 
 def collision_mention(text: str) -> tuple[str, list[str]]:
-    """Does a narrative affirm or deny a collision? -> ('affirmed' | 'negated' | 'none', matched phrases).
+    """Does a narrative affirm or deny a collision?
+    -> ('affirmed' | 'negated' | 'ambiguous' | 'none', matched phrases).
 
-    A mention is negated when one of the 3 words before it, in the same clause, is a negator
-    ('sans', 'aucun', 'pas', 'without', 'no'...). Deterministic wording rule, not language
-    understanding: it only blocks automatic outcomes, it never infers a missing incident type.
+    Each mention is negated by a negator among the 3 words before it ('sans', 'aucun', 'no'...) or by
+    a denial predicate among the 8 words after it, in the same clause ('exclue', 'n'a pas eu lieu',
+    'ruled out'...). Any other negation among the 4 words after it makes it uncertain. The narrative
+    is 'affirmed' or 'negated' only when every mention agrees; mixed or uncertain mentions make it
+    'ambiguous' (human review). Deterministic wording rule, not language understanding: it only
+    blocks automatic outcomes, it never infers a missing incident type.
     """
-    t = fold(text)
-    affirmed: list[str] = []
-    negated: list[str] = []
+    t = fold(text).replace("’", "'")
+    status: dict[str, list[str]] = {"affirmed": [], "negated": [], "uncertain": []}
     for m in _COLLISION.finditer(t):
-        clause = re.split(r"[.;:!?()]|\bmais\b|\bbut\b|\bpuis\b", t[max(0, m.start() - 60):m.start()])[-1]
-        words = re.findall(r"[a-z]+(?:'[a-z]+)?", clause.replace("n't", " n't"))[-3:]
-        phrase = (" ".join(words) + " " + m.group(0)).strip()
-        (negated if any(_NEGATOR.match(w) for w in words) else affirmed).append(phrase)
-    return ("affirmed" if affirmed else "negated" if negated else "none"), (affirmed or negated)
+        before = _CLAUSE_END.split(t[max(0, m.start() - 60):m.start()])[-1]
+        pre = re.findall(r"[a-z]+(?:'[a-z]+)?", before.replace("n't", " n't"))[-3:]
+        after = _CLAUSE_END.split(t[m.end():m.end() + 120])[0]
+        post = re.findall(r"[a-z]+(?:'[a-z]+)?", after)
+        denial = _POST_DENIAL.search(" ".join(post[:_POST_DENIAL_WORDS]))
+        if any(_NEGATOR.match(w) for w in pre):
+            status["negated"].append(" ".join(pre + [m.group(0)]))
+        elif denial:
+            status["negated"].append(" ".join([m.group(0)] + post[:_POST_DENIAL_WORDS]).split(denial.group(0))[0] + denial.group(0))
+        elif _POST_NEGATION.search(" ".join(post[:_POST_NEGATION_WORDS])):
+            status["uncertain"].append(" ".join([m.group(0)] + post[:_POST_NEGATION_WORDS]))
+        else:
+            status["affirmed"].append(" ".join(pre + [m.group(0)]).strip())
+    found = [k for k, v in status.items() if v]
+    phrases = status["affirmed"] + status["negated"] + status["uncertain"]
+    if not found:
+        return "none", []
+    if found in (["affirmed"], ["negated"]):
+        return found[0], phrases
+    return "ambiguous", phrases

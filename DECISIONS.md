@@ -83,7 +83,26 @@ mention niée ou ambiguë n'est jamais convertie en collision. Un type absent n'
 - **Isolation par dossier** : un enregistrement malformé (pas un objet, champ du mauvais type) ou une erreur
   inattendue dans un dossier donne une ligne 0 pour ce seul dossier ; les autres sont traités.
 - **Format `sample-claim`** : le dossier de démonstration n'a pas de `incident.type`. Nous ne le devinons
-  pas à partir de la description : il part en ligne 0 (revue humaine). C'est voulu, mais visible.
+  pas à partir de la description : il part en ligne 0 (revue humaine). C'est voulu, mais visible. Le README
+  le lance dans un dossier de sortie séparé (`--out results/sample-claim`) pour ne pas écraser
+  `results/example-decision.json` ; la démonstration du paiement normal est CLM-SYN-001.
+
+## Corrections finales (11 décembre, après la vérification de 4892ce6)
+
+- **Total final du devis** : la mention TTC / incl. VAT ne suffit plus. Seule une ligne TTC désignée comme
+  total ou montant (« Montant total TTC », « Total TTC », « Total amount incl. VAT ») est payable. Acompte,
+  avance, solde, reste à payer, sous-total, total de pièces ou de main-d'œuvre (FR/EN) sont des montants
+  intermédiaires, jamais payés : seuls, ils donnent `extraction_failed` et la ligne 4 ; à côté d'un seul
+  total final, ils sont ignorés ; deux totaux finals différents donnent la revue humaine. Limite : un total
+  final dont le libellé cite les pièces ou la main-d'œuvre part aussi en revue humaine (choix prudent).
+- **Négation après la mention** : une collision est aussi niée par un prédicat placé après elle dans la même
+  proposition (« exclue », « écartée », « démentie », « n'a pas eu lieu », « ne s'est pas produite »,
+  « ruled out », « never happened »…). Toute autre négation dans les 4 mots qui suivent, ou un récit qui
+  affirme et nie à la fois, rend le récit `ambiguous` : ligne 2c (revue humaine) pour une collision comme
+  pour une panne mécanique. Règle de mots-clés, pas un classifieur ; aucun type n'est inféré.
+- **Garanties non indiquées** : clé `coverage` absente, `null` ou texte vide (format externe ou police
+  intégrée) = information manquante, pas absence de garantie : erreur d'intake, ligne 0 (revue humaine).
+  Une liste explicite vide, ou sans la garantie nécessaire, reste un refus 2b.
 
 ## Réserve sur le cas 004 (exclusion et anomalies)
 
